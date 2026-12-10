@@ -1,1 +1,60 @@
-https://script.google.com/macros/s/AKfycbxFnumrA7TGFryQvHsL5SQPtLP6JjmPP8vFdEijrHS_f0ux9ou8KfycZ-wKQ6wvMarW4g/exec
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projeto Academia de Música — Matrícula</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .box {
+      max-width: 420px;
+      width: 100%;
+      background: #1f2937;
+      padding: 28px 22px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    h1 {
+      font-size: 1.25rem;
+      margin: 0 0 10px;
+    }
+    p {
+      font-size: 0.95rem;
+      color: #d1d5db;
+      margin: 0 0 20px;
+    }
+    a.btn {
+      display: inline-block;
+      background: #2563eb;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+  </style>
+  <script>
+    const URL_MATRICULA = "https://script.google.com/macros/s/AKfycbxFnumrA7TGFryQvHsL5SQPtLP6JjmPP8vFdEijrHS_f0ux9ou8KfycZ-wKQ6wvMarW4g/exec";
+    window.location.replace(URL_MATRICULA);
+  </script>
+</head>
+<body>
+  <div class="box">
+    <h1>Projeto Academia de Música</h1>
+    <p>Abrindo a ficha de matrícula...</p>
+    <a id="linkMatricula" class="btn" href="#">Abrir Ficha de Matrícula</a>
+  </div>
+  <script>
+    document.getElementBy
