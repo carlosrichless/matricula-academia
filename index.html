@@ -228,21 +228,6 @@
       flex-shrink:0;
     }
 
-    .pix-card{
-      background:rgba(22,163,74,.08);
-      border:1.5px dashed rgba(34,197,94,.55);
-      border-radius:14px;
-      padding:14px;
-      margin-bottom:14px;
-    }
-    .pix-details{
-      margin-top:12px;
-      padding-top:12px;
-      border-top:1px solid rgba(34,197,94,.28);
-      font-size:13px;
-      color:#cbd5e1;
-    }
-
     .btn-submit{
       width:100%;
       min-height:54px;
@@ -291,7 +276,7 @@
       <div class="hero-welcome">Bem-vindo, Prof. C.Richless!</div>
       <div class="badge">Projeto Academia de Música</div>
       <h1>Ficha de Matrícula</h1>
-      <p>Preencha seus dados abaixo para confirmar sua vaga e gerar o PDF.</p>
+      <p>Preencha seus dados abaixo para confirmar sua vaga e gerar os PDFs.</p>
     </div>
 
     <div class="card">
@@ -398,25 +383,8 @@
       </label>
     </div>
 
-    <div class="pix-card">
-      <label class="check-row" style="margin-top:0">
-        <input type="checkbox" id="querPixAgora" onchange="togglePix()">
-        <span>Quero receber o PDF do Pix (Chave CPF e QR Code) após confirmar a matrícula</span>
-      </label>
-
-      <div class="pix-details" id="pixExtra" style="display:none">
-        <div class="hint" style="margin-bottom:10px">
-          Os dados do Pix (Chave CPF e QR Code) serão liberados no PDF após você confirmar e enviar a matrícula.
-        </div>
-        <label class="field">
-          <span class="field-label">Valor do Pix (R$)</span>
-          <input id="valorPix" value="120,00">
-        </label>
-      </div>
-    </div>
-
     <button type="button" class="btn-submit" id="btnConfirmar" onclick="enviarMatricula()">
-      Confirmar Matrícula e Gerar PDF
+      Confirmar Matrícula e Gerar PDFs
     </button>
 
     <img id="imgQrCodePix" src="QRCODE PIX C.RICHLESS.png" alt="QR Code Pix C.Richless" style="display:none">
@@ -515,13 +483,6 @@
       valorAtual = (opt && opt.dataset.valor) || '120,00';
       document.getElementById('valorDisplay').textContent = 'R$ ' + valorAtual;
       document.getElementById('planoResumo').textContent = sel.value;
-      document.getElementById('valorPix').value = valorAtual;
-    }
-
-    function togglePix() {
-      const ativo = document.getElementById('querPixAgora').checked;
-      document.getElementById('pixExtra').style.display = ativo ? 'block' : 'none';
-      if (ativo) document.getElementById('valorPix').value = valorAtual;
     }
 
     function mascaraCPF(el) {
@@ -703,12 +664,12 @@
       ];
     }
 
-    function linhasPixPdf(reg, valorPix, incluiuQr) {
+    function linhasPixPdf(reg, incluiuQr) {
       return [
         'Protocolo: ' + reg.id,
         'Aluno: ' + reg.alunoNome,
         'Favorecido: ' + PIX_FAVORECIDO,
-        'Valor: R$ ' + valorPix,
+        'Valor da mensalidade: R$ ' + reg.valorMensalidade,
         '',
         'OPCAO 1 - CHAVE PIX (CPF):',
         PIX_CHAVE_CPF,
@@ -759,8 +720,6 @@
         duracaoPlano: document.getElementById('duracaoPlano').value,
         valorMensalidade: valorAtual,
         aceitoRegras: true,
-        querPixAgora: document.getElementById('querPixAgora').checked,
-        valorPix: document.getElementById('valorPix').value.trim() || valorAtual,
         pixChaveCpf: PIX_CHAVE_CPF,
         pixQrCodeImagem: PIX_QR_ARQUIVO,
         dataEnvio: new Date().toISOString()
@@ -768,7 +727,7 @@
 
       const btn = document.getElementById('btnConfirmar');
       btn.disabled = true;
-      btn.textContent = 'Confirmando e gerando PDF...';
+      btn.textContent = 'Confirmando e gerando PDFs...';
 
       try {
         await fetch(URL_SCRIPT, {
@@ -780,7 +739,7 @@
 
         ultimoRegistro = payload;
         btn.disabled = false;
-        btn.textContent = 'Confirmar Matrícula e Gerar PDF';
+        btn.textContent = 'Confirmar Matrícula e Gerar PDFs';
 
         const blobFicha = gerarBlobPdf(
           'PROJETO ACADEMIA DE MUSICA - FICHA DE MATRICULA',
@@ -788,21 +747,19 @@
         );
         dispararDownloadBlob(blobFicha, `${payload.id}_ficha_matricula.pdf`);
 
-        if (payload.querPixAgora) {
-          const qrData = await extrairRgbDeImagemElement(document.getElementById('imgQrCodePix'));
-          const blobPix = gerarBlobPdf(
-            'PROJETO ACADEMIA DE MUSICA - DADOS PIX',
-            linhasPixPdf(payload, payload.valorPix, Boolean(qrData)),
-            qrData
-          );
-          dispararDownloadBlob(blobPix, `${payload.id}_pix.pdf`);
-        }
+        const qrData = await extrairRgbDeImagemElement(document.getElementById('imgQrCodePix'));
+        const blobPix = gerarBlobPdf(
+          'PROJETO ACADEMIA DE MUSICA - DADOS PIX',
+          linhasPixPdf(payload, Boolean(qrData)),
+          qrData
+        );
+        dispararDownloadBlob(blobPix, `${payload.id}_pix.pdf`);
 
         const box = document.getElementById('resultado');
         box.style.display = 'block';
         box.innerHTML = `
           <div style="font-weight:800;color:#4ade80;font-size:15px;margin-bottom:6px">Matrícula Confirmada — Protocolo ${payload.id}</div>
-          <div style="font-size:13px;color:#cbd5e1">Matrícula registrada. Baixe o PDF da ficha ou o PDF do Pix (com chave CPF e QR Code):</div>
+          <div style="font-size:13px;color:#cbd5e1">Os PDFs da matrícula e do Pix (chave CPF e QR Code) foram gerados. Se precisar baixar novamente, use os botões abaixo:</div>
           <div class="result-actions">
             <button type="button" class="btn-action btn-blue" onclick="baixarPdfFicha()">Baixar Ficha de Matrícula (PDF)</button>
             <button type="button" class="btn-action btn-green" onclick="baixarPdfPix()">Baixar Dados do Pix — CPF e QR Code (PDF)</button>
@@ -811,7 +768,7 @@
         box.scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
         btn.disabled = false;
-        btn.textContent = 'Confirmar Matrícula e Gerar PDF';
+        btn.textContent = 'Confirmar Matrícula e Gerar PDFs';
         alert('Erro ao confirmar matrícula: ' + err.message);
       }
     }
@@ -827,11 +784,10 @@
 
     async function baixarPdfPix() {
       if (!ultimoRegistro) return;
-      const valorPix = document.getElementById('valorPix').value.trim() || valorAtual;
       const qrData = await extrairRgbDeImagemElement(document.getElementById('imgQrCodePix'));
       const blob = gerarBlobPdf(
         'PROJETO ACADEMIA DE MUSICA - DADOS PIX',
-        linhasPixPdf(ultimoRegistro, valorPix, Boolean(qrData)),
+        linhasPixPdf(ultimoRegistro, Boolean(qrData)),
         qrData
       );
       dispararDownloadBlob(blob, `${ultimoRegistro.id}_pix.pdf`);
