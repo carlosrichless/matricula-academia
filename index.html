@@ -3,58 +3,112 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Projeto Academia de Música — Matrícula</title>
+  <title>Matrícula — C.Richless Academia de Música</title>
   <style>
     body {
       font-family: Arial, sans-serif;
       background: #111827;
       color: #f9fafb;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
       margin: 0;
       padding: 20px;
-      text-align: center;
+      display: flex;
+      justify-content: center;
     }
-    .box {
-      max-width: 420px;
-      width: 100%;
+    form {
       background: #1f2937;
-      padding: 28px 22px;
+      padding: 24px;
       border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      max-width: 440px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
     h1 {
       font-size: 1.25rem;
-      margin: 0 0 10px;
+      margin: 0 0 6px;
     }
-    p {
-      font-size: 0.95rem;
+    label {
+      font-size: 0.9rem;
       color: #d1d5db;
-      margin: 0 0 20px;
     }
-    a.btn {
-      display: inline-block;
-      background: #2563eb;
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: bold;
-      padding: 12px 22px;
+    input, select, button {
+      padding: 10px 12px;
       border-radius: 8px;
+      border: 1px solid #374151;
       font-size: 1rem;
     }
+    input, select {
+      background: #111827;
+      color: #f9fafb;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    #status {
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
   </style>
-  <script>
-    const URL_MATRICULA = "https://script.google.com/macros/s/AKfycbxFnumrA7TGFryQvHsL5SQPtLP6JjmPP8vFdEijrHS_f0ux9ou8KfycZ-wKQ6wvMarW4g/exec";
-    window.location.replace(URL_MATRICULA);
-  </script>
 </head>
 <body>
-  <div class="box">
-    <h1>Projeto Academia de Música</h1>
-    <p>Abrindo a ficha de matrícula...</p>
-    <a id="linkMatricula" class="btn" href="#">Abrir Ficha de Matrícula</a>
-  </div>
+  <form id="formMatricula">
+    <h1>Ficha de Matrícula</h1>
+
+    <label for="nome">Nome completo</label>
+    <input id="nome" name="nome" type="text" required>
+
+    <label for="telefone">Telefone / WhatsApp</label>
+    <input id="telefone" name="telefone" type="tel" required>
+
+    <label for="curso">Curso</label>
+    <select id="curso" name="curso" required>
+      <option value="">Selecione...</option>
+      <option value="Bateria">Bateria</option>
+      <option value="Guitarra">Guitarra</option>
+      <option value="Violão">Violão</option>
+      <option value="Contrabaixo">Contrabaixo</option>
+    </select>
+
+    <button type="submit">Enviar Matrícula</button>
+    <div id="status"></div>
+  </form>
+
   <script>
-    document.getElementBy
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwhGZ9hVGm-MTawZwuHPa_nDh4aKhvZBsl8q4HvGmnyt8uXXPt85ASStXso_UzwuR-o/exec";
+    const form = document.getElementById("formMatricula");
+    const statusEl = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusEl.textContent = "Enviando...";
+
+      const dados = {
+        nome: form.nome.value.trim(),
+        telefone: form.telefone.value.trim(),
+        curso: form.curso.value,
+        dataEnvio: new Date().toISOString()
+      };
+
+      try {
+        await fetch(URL_SCRIPT, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(dados)
+        });
+
+        statusEl.textContent = "Matrícula enviada com sucesso.";
+        form.reset();
+      } catch (err) {
+        statusEl.textContent = "Erro ao enviar: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
