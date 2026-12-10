@@ -30,9 +30,31 @@
       background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%);
       border:1px solid var(--border);
       border-radius:18px;
-      padding:18px 18px 16px;
+      padding:20px 18px 18px;
       margin-bottom:14px;
       box-shadow:0 12px 30px rgba(0,0,0,.35);
+      text-align:center;
+    }
+    .cr-badge{
+      width:68px;
+      height:68px;
+      margin:0 auto 10px;
+      border-radius:50%;
+      background:#f59e0b;
+      color:#ffffff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:22px;
+      font-weight:800;
+      letter-spacing:.5px;
+      box-shadow:0 0 22px rgba(245,158,11,.45);
+    }
+    .hero-welcome{
+      font-size:20px;
+      font-weight:800;
+      color:#f59e0b;
+      margin:0 0 10px;
     }
     .badge{
       display:inline-block;
@@ -218,28 +240,7 @@
       padding-top:12px;
       border-top:1px solid rgba(34,197,94,.28);
       font-size:13px;
-    }
-    .pix-key-box{
-      background:#09111e;
-      border:1px solid #1e293b;
-      border-radius:10px;
-      padding:12px;
-      margin:8px 0;
-      font-size:13px;
-      color:#bbf7d0;
-    }
-    .qr-wrap{
-      margin-top:10px;
-      background:#ffffff;
-      padding:10px;
-      border-radius:10px;
-      display:inline-block;
-    }
-    .qr-wrap img{
-      display:block;
-      width:180px;
-      height:180px;
-      object-fit:contain;
+      color:#cbd5e1;
     }
 
     .btn-submit{
@@ -286,9 +287,11 @@
 <body>
   <div class="wrap">
     <div class="hero">
+      <div class="cr-badge">C.R</div>
+      <div class="hero-welcome">Bem-vindo, Prof. C.Richless!</div>
       <div class="badge">Projeto Academia de Música</div>
       <h1>Ficha de Matrícula</h1>
-      <p>Prof. C.Richless • Preencha seus dados abaixo para confirmar sua vaga e gerar o PDF.</p>
+      <p>Preencha seus dados abaixo para confirmar sua vaga e gerar o PDF.</p>
     </div>
 
     <div class="card">
@@ -398,17 +401,12 @@
     <div class="pix-card">
       <label class="check-row" style="margin-top:0">
         <input type="checkbox" id="querPixAgora" onchange="togglePix()">
-        <span>Quero pagar via Pix agora e gerar o PDF do Pix</span>
+        <span>Quero receber o PDF do Pix (Chave CPF e QR Code) após confirmar a matrícula</span>
       </label>
 
       <div class="pix-details" id="pixExtra" style="display:none">
-        <div class="pix-key-box">
-          <div><b>Favorecido:</b> Carlos Richless Mariano dos Santos</div>
-          <div><b>Chave Pix 1 (CPF):</b> 15772540742</div>
-          <div style="margin-top:6px"><b>Chave Pix 2 (QR Code):</b></div>
-          <div class="qr-wrap">
-            <img id="imgQrCodePix" src="QRCODE PIX C.RICHLESS.png" alt="QR Code Pix C.Richless">
-          </div>
+        <div class="hint" style="margin-bottom:10px">
+          Os dados do Pix (Chave CPF e QR Code) serão liberados no PDF após você confirmar e enviar a matrícula.
         </div>
         <label class="field">
           <span class="field-label">Valor do Pix (R$)</span>
@@ -420,6 +418,8 @@
     <button type="button" class="btn-submit" id="btnConfirmar" onclick="enviarMatricula()">
       Confirmar Matrícula e Gerar PDF
     </button>
+
+    <img id="imgQrCodePix" src="QRCODE PIX C.RICHLESS.png" alt="QR Code Pix C.Richless" style="display:none">
 
     <div id="resultado" class="result" style="display:none"></div>
   </div>
@@ -716,7 +716,7 @@
         'OPCAO 2 - CHAVE PIX (QR CODE):',
         incluiuQr
           ? 'QR Code anexado abaixo neste PDF (arquivo: ' + PIX_QR_ARQUIVO + ').'
-          : 'Escaneie o arquivo "' + PIX_QR_ARQUIVO + '" na pagina da matricula.'
+          : 'Utilize o arquivo "' + PIX_QR_ARQUIVO + '" para escanear o QR Code.'
       ];
     }
 
@@ -802,7 +802,7 @@
         box.style.display = 'block';
         box.innerHTML = `
           <div style="font-weight:800;color:#4ade80;font-size:15px;margin-bottom:6px">Matrícula Confirmada — Protocolo ${payload.id}</div>
-          <div style="font-size:13px;color:#cbd5e1">Seu PDF de matrícula foi gerado. Baixe novamente ou gere o PDF do Pix com chave CPF e QR Code abaixo:</div>
+          <div style="font-size:13px;color:#cbd5e1">Matrícula registrada. Baixe o PDF da ficha ou o PDF do Pix (com chave CPF e QR Code):</div>
           <div class="result-actions">
             <button type="button" class="btn-action btn-blue" onclick="baixarPdfFicha()">Baixar Ficha de Matrícula (PDF)</button>
             <button type="button" class="btn-action btn-green" onclick="baixarPdfPix()">Baixar Dados do Pix — CPF e QR Code (PDF)</button>
