@@ -2,113 +2,660 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Matrícula — C.Richless Academia de Música</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <title>Ficha de Matrícula — Projeto Academia de Música</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #111827;
-      color: #f9fafb;
-      margin: 0;
-      padding: 20px;
-      display: flex;
-      justify-content: center;
+    :root{
+      --bg:#070b14;
+      --card:#0f172a;
+      --surface:#162036;
+      --border:#26334d;
+      --accent:#f59e0b;
+      --accent-hover:#fbbf24;
+      --green:#16a34a;
+      --text:#f8fafc;
+      --muted:#94a3b8;
     }
-    form {
-      background: #1f2937;
-      padding: 24px;
-      border-radius: 12px;
-      max-width: 440px;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;
+      background:radial-gradient(circle at top,#172554 0%,var(--bg) 52%);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+      padding:14px 12px 42px;
+      line-height:1.45;
     }
-    h1 {
-      font-size: 1.25rem;
-      margin: 0 0 6px;
+    .wrap{max-width:540px;margin:0 auto}
+    .hero{
+      background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:18px 18px 16px;
+      margin-bottom:14px;
+      box-shadow:0 12px 30px rgba(0,0,0,.35);
     }
-    label {
-      font-size: 0.9rem;
-      color: #d1d5db;
+    .badge{
+      display:inline-block;
+      background:rgba(245,158,11,.16);
+      color:#fbbf24;
+      border:1px solid rgba(245,158,11,.35);
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:.5px;
+      text-transform:uppercase;
+      padding:4px 10px;
+      border-radius:999px;
+      margin-bottom:8px;
     }
-    input, select, button {
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #374151;
-      font-size: 1rem;
+    .hero h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.2px}
+    .hero p{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:18px 16px;
+      margin-bottom:14px;
+      box-shadow:0 10px 26px rgba(0,0,0,.28);
     }
-    input, select {
-      background: #111827;
-      color: #f9fafb;
+    .card-title{
+      font-size:14px;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.5px;
+      color:#fbbf24;
+      margin:0 0 14px;
+      display:flex;
+      align-items:center;
+      gap:8px;
     }
-    button {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 6px;
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+    .field:last-child{margin-bottom:0}
+    .field-label{font-size:13px;font-weight:700;color:#e2e8f0}
+    .req{color:#fbbf24}
+    .hint{font-size:12px;color:var(--muted)}
+
+    input,select{
+      width:100%;
+      min-height:48px;
+      background:var(--surface);
+      color:var(--text);
+      border:1.5px solid var(--border);
+      border-radius:12px;
+      padding:11px 13px;
+      font-size:16px;
+      font-family:inherit;
+      outline:none;
+      transition:border-color .15s,box-shadow .15s;
     }
-    #status {
-      margin-top: 8px;
-      font-size: 0.95rem;
+    input:focus,select:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px rgba(245,158,11,.18);
     }
+
+    .course-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;
+    }
+    @media (max-width:420px){
+      .course-grid{grid-template-columns:1fr}
+    }
+    .pill-btn{
+      min-height:48px;
+      background:var(--surface);
+      color:#e2e8f0;
+      border:1.5px solid var(--border);
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:14px;
+      font-weight:700;
+      cursor:pointer;
+      text-align:center;
+      transition:all .15s;
+    }
+    .pill-btn.active{
+      background:var(--accent);
+      color:#111827;
+      border-color:#fde68a;
+      box-shadow:0 4px 14px rgba(245,158,11,.3);
+    }
+
+    .days-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:8px;
+    }
+    .day-pill{
+      min-height:46px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      background:var(--surface);
+      color:#e2e8f0;
+      border:1.5px solid var(--border);
+      border-radius:12px;
+      padding:10px;
+      font-size:14px;
+      font-weight:700;
+      cursor:pointer;
+      user-select:none;
+      transition:all .15s;
+    }
+    .day-pill.checked{
+      background:rgba(245,158,11,.18);
+      border-color:var(--accent);
+      color:#fde68a;
+    }
+    .day-pill.disabled{
+      opacity:.32;
+      cursor:not-allowed;
+      background:#0b1120;
+    }
+
+    .price-banner{
+      background:linear-gradient(135deg,rgba(245,158,11,.16),rgba(245,158,11,.06));
+      border:1.5px solid rgba(245,158,11,.45);
+      border-radius:14px;
+      padding:14px;
+      margin-top:12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .price-value{font-size:24px;font-weight:800;color:#fbbf24;white-space:nowrap}
+    .due-note{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:10px;
+      background:rgba(56,189,248,.1);
+      border:1px solid rgba(56,189,248,.3);
+      font-size:12.5px;
+      color:#bae6fd;
+    }
+
+    .rules-box{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:13px;
+      font-size:12.5px;
+      color:#cbd5e1;
+    }
+    .rules-box p{margin:0 0 8px}
+    .rules-box p:last-of-type{margin-bottom:0}
+
+    .check-row{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      margin-top:12px;
+      font-size:13.5px;
+      font-weight:700;
+      color:#fff;
+      cursor:pointer;
+    }
+    .check-row input[type="checkbox"]{
+      width:22px;
+      height:22px;
+      min-height:22px;
+      margin-top:1px;
+      accent-color:var(--accent);
+      flex-shrink:0;
+    }
+
+    .pix-card{
+      background:rgba(22,163,74,.08);
+      border:1.5px dashed rgba(34,197,94,.55);
+      border-radius:14px;
+      padding:14px;
+      margin-bottom:14px;
+    }
+    .pix-details{
+      margin-top:12px;
+      padding-top:12px;
+      border-top:1px solid rgba(34,197,94,.28);
+      font-size:13px;
+    }
+    .pix-key-box{
+      background:#09111e;
+      border:1px solid #1e293b;
+      border-radius:10px;
+      padding:10px 12px;
+      margin:8px 0;
+      font-size:13px;
+      color:#bbf7d0;
+    }
+
+    .btn-submit{
+      width:100%;
+      min-height:54px;
+      border:none;
+      border-radius:14px;
+      background:linear-gradient(135deg,#f59e0b,#d97706);
+      color:#111827;
+      font-size:16px;
+      font-weight:800;
+      cursor:pointer;
+      box-shadow:0 8px 22px rgba(245,158,11,.35);
+    }
+    .btn-submit:disabled{opacity:.6;cursor:wait}
+
+    .result{
+      margin-top:16px;
+      padding:16px;
+      border-radius:16px;
+      background:#081424;
+      border:1.5px solid #38bdf8;
+    }
+    .result-actions{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .btn-action{
+      width:100%;
+      min-height:48px;
+      border:none;
+      border-radius:12px;
+      font-size:14px;
+      font-weight:800;
+      cursor:pointer;
+      color:#fff;
+    }
+    .btn-blue{background:#2563eb}
+    .btn-green{background:#16a34a}
   </style>
 </head>
 <body>
-  <form id="formMatricula">
-    <h1>Ficha de Matrícula</h1>
+  <div class="wrap">
+    <div class="hero">
+      <div class="badge">Projeto Academia de Música</div>
+      <h1>Ficha de Matrícula</h1>
+      <p>Prof. C.Richless • Preencha seus dados abaixo para confirmar sua vaga e registrar a matrícula.</p>
+    </div>
 
-    <label for="nome">Nome completo</label>
-    <input id="nome" name="nome" type="text" required>
+    <div class="card">
+      <div class="card-title">1. Curso e Dados do Aluno</div>
 
-    <label for="telefone">Telefone / WhatsApp</label>
-    <input id="telefone" name="telefone" type="tel" required>
+      <div class="field">
+        <div class="field-label">Escolha o curso <span class="req">*</span></div>
+        <div class="course-grid" id="cursoGrid">
+          <button type="button" class="pill-btn active" data-curso="Bateria">Bateria</button>
+          <button type="button" class="pill-btn" data-curso="Guitarra / Violão">Guitarra / Violão</button>
+          <button type="button" class="pill-btn" data-curso="Baixo">Baixo</button>
+        </div>
+      </div>
 
-    <label for="curso">Curso</label>
-    <select id="curso" name="curso" required>
-      <option value="">Selecione...</option>
-      <option value="Bateria">Bateria</option>
-      <option value="Guitarra">Guitarra</option>
-      <option value="Violão">Violão</option>
-      <option value="Contrabaixo">Contrabaixo</option>
-    </select>
+      <label class="field">
+        <span class="field-label">Nome completo do aluno <span class="req">*</span></span>
+        <input id="alunoNome" placeholder="Digite o nome completo">
+      </label>
 
-    <button type="submit">Enviar Matrícula</button>
-    <div id="status"></div>
-  </form>
+      <label class="field">
+        <span class="field-label">Data de nascimento <span class="req">*</span></span>
+        <input id="alunoNascimento" type="date" onchange="verificarMenorIdade()">
+        <span class="hint" id="idadeStatus">Informe a data de nascimento do aluno.</span>
+      </label>
+
+      <label class="field">
+        <span class="field-label" id="labelResponsavel">Nome do responsável (opcional para maiores de 18 anos)</span>
+        <input id="responsavelNome" placeholder="Nome completo do responsável">
+      </label>
+
+      <label class="field">
+        <span class="field-label">CPF do Responsável / Aluno</span>
+        <input id="cpfResponsavelAluno" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" oninput="mascaraCPF(this)">
+      </label>
+
+      <label class="field">
+        <span class="field-label">Telefone / WhatsApp <span class="req">*</span></span>
+        <input id="responsavelTelefone" type="tel" inputmode="tel" maxlength="15" placeholder="(21) 99999-9999" oninput="mascaraTel(this)">
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. Turno, Horário e Dias de Aula</div>
+
+      <label class="field">
+        <span class="field-label">Turno / Horário <span class="req">*</span></span>
+        <select id="turnoHorario" onchange="atualizarDiasPorTurno()">
+          <option value="Tarde 16:00 (Duração: 2h)">Tarde 16:00 (Duração: 2h)</option>
+          <option value="Tarde 17:00 (Duração: 2h)">Tarde 17:00 (Duração: 2h)</option>
+          <option value="Noite 19:00 (Duração: 2h)">Noite 19:00 (Duração: 2h)</option>
+          <option value="Noite 20:00 (Duração: 2h)">Noite 20:00 (Duração: 2h)</option>
+        </select>
+      </label>
+
+      <div class="field">
+        <div class="field-label">Dias disponíveis para este horário <span class="req">*</span></div>
+        <div class="days-grid" id="diasGrid">
+          <div class="day-pill" data-dia="Segunda-feira">Segunda-feira</div>
+          <div class="day-pill" data-dia="Terça-feira">Terça-feira</div>
+          <div class="day-pill" data-dia="Quarta-feira">Quarta-feira</div>
+          <div class="day-pill" data-dia="Quinta-feira">Quinta-feira</div>
+          <div class="day-pill" data-dia="Sexta-feira">Sexta-feira</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. Plano e Mensalidade</div>
+
+      <label class="field">
+        <span class="field-label">Duração do Plano</span>
+        <select id="duracaoPlano" onchange="atualizarValorPlano()">
+          <option value="Plano Anual (12 Meses)" data-valor="120,00">Plano Anual (12 Meses) — R$ 120,00/mês</option>
+          <option value="Plano Semestral (6 Meses)" data-valor="120,00">Plano Semestral (6 Meses) — R$ 120,00/mês</option>
+          <option value="Sem fidelidade / Nenhuma das opções (12 ou 6 meses)" data-valor="160,00">Nenhuma das opções (sem fidelidade) — R$ 160,00/mês</option>
+        </select>
+      </label>
+
+      <div class="price-banner">
+        <div>
+          <div style="font-size:12px;color:#fde68a;font-weight:700">VALOR DA MENSALIDADE</div>
+          <div style="font-size:12px;color:#cbd5e1" id="planoResumo">Plano Anual (12 Meses)</div>
+        </div>
+        <div class="price-value" id="valorDisplay">R$ 120,00</div>
+      </div>
+
+      <div class="due-note">
+        <b>Data de matrícula e vencimento:</b> A data da matrícula é registrada automaticamente ao confirmar abaixo. O vencimento das mensalidades seguintes será todo mês no mesmo dia do primeiro pagamento.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">4. Regras e Termo de Compromisso</div>
+
+      <div class="rules-box">
+        <p><b>1. Vaga e Faltas (Arts. 394 e 607 do Código Civil):</b> A mensalidade remunera a reserva exclusiva de vaga e estrutura; faltas por vontade do aluno não geram abatimento ou reembolso.</p>
+        <p><b>2. Eventos e Certificação:</b> Eventos pedagógicos obrigatórios possuem taxas à parte e exigem no mínimo 70% de frequência para obtenção do certificado.</p>
+        <p><b>3. Desistência / Cancelamento (CDC Lei 8.078/90 e Código Civil):</b> Desistência no mês vigente não reembolsa a parcela já disponibilizada. Em caso de cancelamento antecipado antes do término do plano escolhido, aplica-se taxa rescisória de <b>10% sobre o valor dos meses restantes</b>.</p>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="aceitoRegras" checked>
+        <span>Li e concordo com os termos, valores e a regra de rescisão (10% dos meses restantes).</span>
+      </label>
+    </div>
+
+    <div class="pix-card">
+      <label class="check-row" style="margin-top:0">
+        <input type="checkbox" id="querPixAgora" onchange="togglePix()">
+        <span>Quero pagar via Pix agora e baixar o resumo do Pix</span>
+      </label>
+
+      <div class="pix-details" id="pixExtra" style="display:none">
+        <div class="pix-key-box">
+          <div><b>Favorecido:</b> Carlos Richless Mariano dos Santos</div>
+          <div><b>Chave Pix (CPF):</b> ! 15772540742</div>
+        </div>
+        <label class="field">
+          <span class="field-label">Valor do Pix (R$)</span>
+          <input id="valorPix" value="120,00">
+        </label>
+      </div>
+    </div>
+
+    <button type="button" class="btn-submit" id="btnConfirmar" onclick="enviarMatricula()">
+      Confirmar Matrícula
+    </button>
+
+    <div id="resultado" class="result" style="display:none"></div>
+  </div>
 
   <script>
     const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwhGZ9hVGm-MTawZwuHPa_nDh4aKhvZBsl8q4HvGmnyt8uXXPt85ASStXso_UzwuR-o/exec";
-    const form = document.getElementById("formMatricula");
-    const statusEl = document.getElementById("status");
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      statusEl.textContent = "Enviando...";
+    const TURNOS_DIAS = {
+      'Tarde 16:00 (Duração: 2h)': ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira'],
+      'Tarde 17:00 (Duração: 2h)': ['Segunda-feira', 'Quarta-feira', 'Sexta-feira'],
+      'Noite 19:00 (Duração: 2h)': ['Segunda-feira', 'Quarta-feira', 'Sexta-feira'],
+      'Noite 20:00 (Duração: 2h)': ['Segunda-feira', 'Quarta-feira', 'Sexta-feira']
+    };
 
-      const dados = {
-        nome: form.nome.value.trim(),
-        telefone: form.telefone.value.trim(),
-        curso: form.curso.value,
+    let cursoSelecionado = 'Bateria';
+    let alunoMenorDeIdade = false;
+    let valorAtual = '120,00';
+    let ultimoRegistro = null;
+
+    document.querySelectorAll('#cursoGrid .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#cursoGrid .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        cursoSelecionado = btn.dataset.curso;
+      });
+    });
+
+    document.querySelectorAll('#diasGrid .day-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (pill.classList.contains('disabled')) return;
+        pill.classList.toggle('checked');
+      });
+    });
+
+    function atualizarDiasPorTurno() {
+      const turno = document.getElementById('turnoHorario').value;
+      const permitidos = TURNOS_DIAS[turno] || [];
+      document.querySelectorAll('#diasGrid .day-pill').forEach(pill => {
+        const ok = permitidos.includes(pill.dataset.dia);
+        pill.classList.toggle('disabled', !ok);
+        if (!ok) pill.classList.remove('checked');
+      });
+    }
+
+    function calcularIdade(dataStr) {
+      if (!dataStr) return null;
+      const parts = dataStr.split('-');
+      if (parts.length !== 3) return null;
+      const nasc = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const hoje = new Date();
+      let idade = hoje.getFullYear() - nasc.getFullYear();
+      const m = hoje.getMonth() - nasc.getMonth();
+      if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) idade--;
+      return idade;
+    }
+
+    function verificarMenorIdade() {
+      const dataStr = document.getElementById('alunoNascimento').value;
+      const idade = calcularIdade(dataStr);
+      const labelResp = document.getElementById('labelResponsavel');
+      const statusEl = document.getElementById('idadeStatus');
+      const inputResp = document.getElementById('responsavelNome');
+
+      if (idade === null || isNaN(idade)) {
+        alunoMenorDeIdade = false;
+        labelResp.innerHTML = 'Nome do responsável (opcional para maiores de 18 anos)';
+        statusEl.textContent = 'Informe a data de nascimento do aluno.';
+        statusEl.style.color = '#94a3b8';
+        return;
+      }
+
+      if (idade < 18) {
+        alunoMenorDeIdade = true;
+        labelResp.innerHTML = 'Nome do responsável <span class="req">* (Obrigatório — aluno menor de 18 anos)</span>';
+        inputResp.placeholder = 'Obrigatório: nome completo do responsável legal';
+        statusEl.textContent = `Aluno com ${idade} anos (menor de idade): o nome do responsável é obrigatório.`;
+        statusEl.style.color = '#fbbf24';
+      } else {
+        alunoMenorDeIdade = false;
+        labelResp.innerHTML = 'Nome do responsável (opcional — aluno maior de idade)';
+        inputResp.placeholder = 'Opcional: nome do responsável';
+        statusEl.textContent = `Aluno com ${idade} anos (maior de idade).`;
+        statusEl.style.color = '#4ade80';
+      }
+    }
+
+    function atualizarValorPlano() {
+      const sel = document.getElementById('duracaoPlano');
+      const opt = sel.options[sel.selectedIndex];
+      valorAtual = (opt && opt.dataset.valor) || '120,00';
+      document.getElementById('valorDisplay').textContent = 'R$ ' + valorAtual;
+      document.getElementById('planoResumo').textContent = sel.value;
+      document.getElementById('valorPix').value = valorAtual;
+    }
+
+    function togglePix() {
+      const ativo = document.getElementById('querPixAgora').checked;
+      document.getElementById('pixExtra').style.display = ativo ? 'block' : 'none';
+      if (ativo) document.getElementById('valorPix').value = valorAtual;
+    }
+
+    function mascaraCPF(el) {
+      let v = el.value.replace(/\D/g, '').slice(0, 11);
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      el.value = v;
+    }
+
+    function mascaraTel(el) {
+      let v = el.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 6) {
+        v = v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, '($1) $2-$3');
+      } else if (v.length > 2) {
+        v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+      }
+      el.value = v;
+    }
+
+    function getDiasSelecionados() {
+      return [...document.querySelectorAll('#diasGrid .day-pill.checked')].map(el => el.dataset.dia);
+    }
+
+    function baixarTexto(conteudo, nomeArquivo, mimeType) {
+      const blob = new Blob([conteudo], { type: mimeType || 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeArquivo;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function montarResumoFicha(reg) {
+      return [
+        'PROJETO ACADEMIA DE MÚSICA — FICHA DE MATRÍCULA',
+        'Protocolo: ' + reg.id,
+        'Data de envio: ' + reg.dataEnvio,
+        '----------------------------------------',
+        'Curso: ' + reg.curso,
+        'Aluno: ' + reg.alunoNome,
+        'Data de nascimento: ' + reg.alunoNascimento,
+        'Responsável: ' + (reg.responsavelNome || 'Não informado'),
+        'CPF: ' + (reg.cpfResponsavelAluno || 'Não informado'),
+        'Telefone / WhatsApp: ' + reg.responsavelTelefone,
+        'Turno / Horário: ' + reg.turnoHorario,
+        'Dias: ' + reg.dias.join(', '),
+        'Plano: ' + reg.duracaoPlano,
+        'Mensalidade: R$ ' + reg.valorMensalidade,
+        'Pix agora: ' + (reg.querPixAgora ? 'Sim (R$ ' + reg.valorPix + ')' : 'Não'),
+        'Termos aceitos: ' + (reg.aceitoRegras ? 'Sim' : 'Não')
+      ].join('\n');
+    }
+
+    async function enviarMatricula() {
+      const alunoNome = document.getElementById('alunoNome').value.trim();
+      const alunoNascimento = document.getElementById('alunoNascimento').value;
+      const responsavelNome = document.getElementById('responsavelNome').value.trim();
+      const responsavelTelefone = document.getElementById('responsavelTelefone').value.trim();
+      const dias = getDiasSelecionados();
+
+      if (!alunoNome) { alert('Informe o nome completo do aluno.'); return; }
+      if (!alunoNascimento) { alert('Informe a data de nascimento do aluno.'); return; }
+
+      verificarMenorIdade();
+      if (alunoMenorDeIdade && !responsavelNome) {
+        alert('Como o aluno é menor de 18 anos, o nome do responsável é obrigatório.');
+        document.getElementById('responsavelNome').focus();
+        return;
+      }
+
+      if (!responsavelTelefone) { alert('Informe um telefone / WhatsApp para contato.'); return; }
+      if (dias.length === 0) { alert('Selecione pelo menos um dia disponível para o horário escolhido.'); return; }
+      if (!document.getElementById('aceitoRegras').checked) {
+        alert('Marque que concorda com os termos e regras para confirmar a matrícula.');
+        return;
+      }
+
+      const protocolo = 'MAT-' + Date.now();
+      const payload = {
+        id: protocolo,
+        nome: alunoNome,
+        alunoNome,
+        curso: cursoSelecionado,
+        alunoNascimento,
+        responsavelNome,
+        cpfResponsavelAluno: document.getElementById('cpfResponsavelAluno').value.trim(),
+        responsavelTelefone,
+        turnoHorario: document.getElementById('turnoHorario').value,
+        dias,
+        duracaoPlano: document.getElementById('duracaoPlano').value,
+        valorMensalidade: valorAtual,
+        aceitoRegras: document.getElementById('aceitoRegras').checked,
+        querPixAgora: document.getElementById('querPixAgora').checked,
+        valorPix: document.getElementById('valorPix').value.trim() || valorAtual,
         dataEnvio: new Date().toISOString()
       };
 
+      const btn = document.getElementById('btnConfirmar');
+      btn.disabled = true;
+      btn.textContent = 'Enviando matrícula...';
+
       try {
         await fetch(URL_SCRIPT, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(dados)
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
         });
 
-        statusEl.textContent = "Matrícula enviada com sucesso.";
-        form.reset();
+        ultimoRegistro = payload;
+        btn.disabled = false;
+        btn.textContent = 'Confirmar Matrícula';
+
+        const box = document.getElementById('resultado');
+        box.style.display = 'block';
+        box.innerHTML = `
+          <div style="font-weight:800;color:#4ade80;font-size:15px;margin-bottom:6px">Matrícula Enviada — Protocolo ${payload.id}</div>
+          <div style="font-size:13px;color:#cbd5e1">Os dados foram enviados para o Google Drive. Você pode baixar o resumo da ficha ou do Pix abaixo:</div>
+          <div class="result-actions">
+            <button type="button" class="btn-action btn-blue" onclick="baixarResumoFicha()">Baixar Resumo da Ficha (.txt)</button>
+            <button type="button" class="btn-action btn-green" onclick="baixarResumoPix()">Baixar Dados do Pix (.txt)</button>
+          </div>
+        `;
+        box.scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
-        statusEl.textContent = "Erro ao enviar: " + err.message;
+        btn.disabled = false;
+        btn.textContent = 'Confirmar Matrícula';
+        alert('Erro ao enviar matrícula: ' + err.message);
       }
-    });
+    }
+
+    function baixarResumoFicha() {
+      if (!ultimoRegistro) return;
+      baixarTexto(montarResumoFicha(ultimoRegistro), `${ultimoRegistro.id}_ficha.txt`);
+    }
+
+    function baixarResumoPix() {
+      if (!ultimoRegistro) return;
+      const valorPix = document.getElementById('valorPix').value.trim() || valorAtual;
+      const textoPix = [
+        'PROJETO ACADEMIA DE MÚSICA — DADOS PIX',
+        'Protocolo: ' + ultimoRegistro.id,
+        'Aluno: ' + ultimoRegistro.alunoNome,
+        'Favorecido: Carlos Richless Mariano dos Santos',
+        'Chave Pix (CPF): ! 15772540742',
+        'Valor: R$ ' + valorPix
+      ].join('\n');
+      baixarTexto(textoPix, `${ultimoRegistro.id}_pix.txt`);
+    }
+
+    atualizarDiasPorTurno();
+    atualizarValorPlano();
   </script>
 </body>
 </html>
