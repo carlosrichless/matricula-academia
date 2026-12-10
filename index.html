@@ -511,6 +511,39 @@
     const ACADEMIA_TITULO = "C.Richless Academia de Musica";
     const ACADEMIA_SUBTITULO = "Cpf 15772540742. Senador Camara - Rj/Rj Cep 21843811.";
 
+    function calcularTerminoContrato(duracaoPlano, dataEnvioIso) {
+      const base = dataEnvioIso ? new Date(dataEnvioIso) : new Date();
+      const dtInicio = isNaN(base.getTime()) ? new Date() : base;
+      const y = dtInicio.getFullYear();
+      const m = dtInicio.getMonth();
+      const d = dtInicio.getDate();
+
+      const fmtData = (dt) => {
+        const dd = String(dt.getDate()).padStart(2, '0');
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const yyyy = dt.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      };
+
+      const textoPlano = String(duracaoPlano || '');
+      let meses = 0;
+      if (textoPlano.includes('12') || textoPlano.toLowerCase().includes('anual')) {
+        meses = 12;
+      } else if (textoPlano.includes('6') || textoPlano.toLowerCase().includes('semestral')) {
+        meses = 6;
+      }
+
+      if (meses > 0) {
+        // Data exata somando os meses, ajustando para o último dia do mês se o dia original não existir (ex: 31 -> 28/30)
+        const ultimoDiaAlvo = new Date(y, m + meses + 1, 0).getDate();
+        const diaAjustado = Math.min(d, ultimoDiaAlvo);
+        const dtFim = new Date(y, m + meses, diaAjustado);
+        return `${textoPlano} (Termino: ${fmtData(dtFim)})`;
+      }
+
+      return `${textoPlano} (Sem prazo de encerramento fixo)`;
+    }
+
     function limparTextoPdf(str) {
       return String(str || '')
         .normalize('NFD')
@@ -521,7 +554,7 @@
         .replace(/\)/g, '\\)');
     }
 
-    function quebrarParagrafosPdf(paragrafos, maxChars = 98) {
+    function quebrarParagrafosPdf(paragrafos, maxChars = 94) {
       const saida = [];
       for (const p of paragrafos) {
         if (p === '') {
@@ -549,7 +582,7 @@
       return saida;
     }
 
-    function montarBlocoLinhasPdf(linhas, xPos, yStart, fontSize, lineHeight, fontAlias = '/F1', minY = 26) {
+    function montarBlocoLinhasPdf(linhas, xPos, yStart, fontSize, lineHeight, fontAlias = '/F1', minY = 22) {
       let ops = `BT\n${fontAlias} ${fontSize} Tf\n${xPos} ${yStart} Td\n`;
       let yAtual = yStart;
       for (const l of linhas) {
@@ -564,8 +597,7 @@
       return { ops, yFinal: yAtual };
     }
 
-    // Gerador de QR Code visual fallback (caso o arquivo PNG externo nao esteja acessivel no ambiente)
-    function gerarQrFallbackCanvasRgb(textoPix, size = 140) {
+    function gerarQrFallbackCanvasRgb(textoPix, size = 160) {
       const canvas = document.createElement('canvas');
       canvas.width = size;
       canvas.height = size;
@@ -646,41 +678,43 @@
       const tituloEscapado = limparTextoPdf(ACADEMIA_TITULO);
       const subEscapado = limparTextoPdf(ACADEMIA_SUBTITULO);
       const diasTexto = Array.isArray(reg.dias) ? reg.dias.join(', ') : String(reg.dias || '');
+      const planoComTermino = calcularTerminoContrato(reg.duracaoPlano, reg.dataEnvio);
 
-      // PAGINA UNICA (A4/Letter vertical 612x842): Cabecalho + Cadastro + Pix/QR Code + Termo Completo
+      // PAGINA UNICA (612x842): Fonte maior e equilibrada + QR Code ampliado + Termo completo na mesma folha
       let s = '';
 
-      // Banner superior com o mesmo estilo escuro e destaque ambar
-      s += `0.08 0.13 0.24 rg\n36 792 540 38 re f\n`;
-      s += `1.00 0.75 0.12 rg\nBT\n/F2 16.5 Tf\n46 811 Td\n(${tituloEscapado}) Tj\nET\n`;
-      s += `0.90 0.94 0.98 rg\nBT\n/F1 8 Tf\n46 798 Td\n(${subEscapado}) Tj\nET\n`;
+      // Cabecalho superior escuro com destaque ambar
+      s += `0.08 0.13 0.24 rg\n32 794 548 38 re f\n`;
+      s += `1.00 0.75 0.12 rg\nBT\n/F2 17 Tf\n44 813 Td\n(${tituloEscapado}) Tj\nET\n`;
+      s += `0.90 0.94 0.98 rg\nBT\n/F1 8.5 Tf\n44 800 Td\n(${subEscapado}) Tj\nET\n`;
 
-      // Faixa de secao: Ficha de Matricula
-      s += `0.12 0.18 0.30 rg\n36 764 540 20 re f\n`;
-      s += `1.00 0.78 0.20 rg\nBT\n/F2 9.5 Tf\n46 771 Td\n(FICHA DE MATRICULA) Tj\nET\n`;
+      // Secao 1: Ficha de Matricula
+      s += `0.12 0.18 0.30 rg\n32 766 548 21 re f\n`;
+      s += `1.00 0.78 0.20 rg\nBT\n/F2 10 Tf\n44 773 Td\n(FICHA DE MATRICULA) Tj\nET\n`;
 
       const dadosLinhas = quebrarParagrafosPdf([
-        'Protocolo: ' + reg.id + '    |    Data: ' + reg.dataEnvio,
-        'Curso: ' + reg.curso + '    |    Plano: ' + reg.duracaoPlano + '    |    Mensalidade: R$ ' + reg.valorMensalidade,
-        'Aluno: ' + reg.alunoNome + '    |    Nascimento: ' + reg.alunoNascimento,
-        'Responsavel: ' + (reg.responsavelNome || 'Nao informado') + '    |    CPF: ' + (reg.cpfResponsavelAluno || 'Nao informado'),
-        'Telefone / WhatsApp: ' + reg.responsavelTelefone + '    |    Turno / Horario: ' + reg.turnoHorario,
+        'Protocolo: ' + reg.id + '   |   Data: ' + reg.dataEnvio,
+        'Curso: ' + reg.curso + '   |   Mensalidade: R$ ' + reg.valorMensalidade,
+        'Plano: ' + planoComTermino,
+        'Aluno: ' + reg.alunoNome + '   |   Nascimento: ' + reg.alunoNascimento,
+        'Responsavel: ' + (reg.responsavelNome || 'Nao informado') + '   |   CPF: ' + (reg.cpfResponsavelAluno || 'Nao informado'),
+        'Telefone / WhatsApp: ' + reg.responsavelTelefone + '   |   Turno: ' + reg.turnoHorario,
         'Dias: ' + diasTexto
-      ], 104);
+      ], 96);
 
       s += `0.08 0.10 0.14 rg\n`;
-      const resDados = montarBlocoLinhasPdf(dadosLinhas, 42, 748, 8.8, 11.5, '/F1', 500);
+      const resDados = montarBlocoLinhasPdf(dadosLinhas, 38, 750, 9.6, 12.2, '/F1', 540);
       s += resDados.ops;
 
-      // Bloco Dados do Pix + QR Code na mesma folha
-      const pixBoxY = 548;
-      const pixBoxH = 112;
-      s += `0.95 0.97 1.00 rg\n36 ${pixBoxY} 540 ${pixBoxH} re f\n`;
-      s += `0.15 0.38 0.68 RG\n1 w\n36 ${pixBoxY} 540 ${pixBoxH} re S\n`;
-      s += `0.10 0.24 0.48 rg\nBT\n/F2 9.5 Tf\n46 ${pixBoxY + pixBoxH - 14} Td\n(DADOS DO PIX PARA PAGAMENTO) Tj\nET\n`;
+      // Secao 2: Dados do Pix + QR Code um pouco maior
+      const pixBoxY = 532;
+      const pixBoxH = 128;
+      s += `0.95 0.97 1.00 rg\n32 ${pixBoxY} 548 ${pixBoxH} re f\n`;
+      s += `0.15 0.38 0.68 RG\n1 w\n32 ${pixBoxY} 548 ${pixBoxH} re S\n`;
+      s += `0.10 0.24 0.48 rg\nBT\n/F2 10 Tf\n44 ${pixBoxY + pixBoxH - 15} Td\n(DADOS DO PIX PARA PAGAMENTO) Tj\nET\n`;
 
-      const qrSize = 86;
-      const qrX = 46;
+      const qrSize = 104;
+      const qrX = 44;
       const qrY = pixBoxY + 10;
       s += `0.75 0.80 0.88 RG\n0.8 w\n${qrX - 1} ${qrY - 1} ${qrSize + 2} ${qrSize + 2} re S\n`;
       s += `q ${qrSize} 0 0 ${qrSize} ${qrX} ${qrY} cm /Im1 Do Q\n`;
@@ -690,14 +724,14 @@
         'Chave Pix (CPF): ' + PIX_CHAVE_CPF,
         'Valor: R$ ' + reg.valorMensalidade,
         'QR Code Pix (' + PIX_QR_ARQUIVO + ')'
-      ], 68);
+      ], 62);
 
-      const resPix = montarBlocoLinhasPdf(pixLinhas, 146, pixBoxY + pixBoxH - 30, 8.8, 13.5, '/F1', pixBoxY + 6);
+      const resPix = montarBlocoLinhasPdf(pixLinhas, 160, pixBoxY + pixBoxH - 32, 9.6, 15, '/F1', pixBoxY + 6);
       s += `0.08 0.10 0.14 rg\n` + resPix.ops;
 
-      // Faixa de secao: Termo de Compromisso, Frequencia e Normas Legais
-      s += `0.12 0.18 0.30 rg\n36 516 540 20 re f\n`;
-      s += `1.00 0.78 0.20 rg\nBT\n/F2 9.5 Tf\n46 523 Td\n(TERMO DE COMPROMISSO, FREQUENCIA E NORMAS LEGAIS) Tj\nET\n`;
+      // Secao 3: Termo de Compromisso, Frequencia e Normas Legais
+      s += `0.12 0.18 0.30 rg\n32 498 548 21 re f\n`;
+      s += `1.00 0.78 0.20 rg\nBT\n/F2 10 Tf\n44 505 Td\n(TERMO DE COMPROMISSO, FREQUENCIA E NORMAS LEGAIS) Tj\nET\n`;
 
       const termoParagrafos = [
         '1. DISPONIBILIZACAO DO SERVICO E DA VAGA: Nos termos dos Arts. 394 e 607 do Codigo Civil Brasileiro, a mensalidade remunerara a reserva exclusiva de vaga na agenda do estudio, a estrutura colocada a disposicao e a preparacao pedagogica. Faltas, ausencias ou nao comparecimento por vontade do aluno nao dao direito a abatimento, reembolso ou devolucao de valores, visto que o servico esteve integralmente disponibilizado.',
@@ -706,8 +740,8 @@
         '4. RESCISAO, DESISTENCIA E LEI DO CONSUMIDOR: Em conformidade com o Art. 49 do Codigo de Defesa do Consumidor (Lei 8.078/90), desistencias durante o mes em vigencia nao darão direito ao reembolso das parcelas do mes ja disponibilizado. Em caso de cancelamento antecipado do contrato de 0 meses, o contratante efetuara o pagamento de taxa rescisoria equivalente a 10% (dez por cento) do valor referente aos meses restantes vindouros (conforme Jurisprudencia e Codigo Civil), para cobertura de custos operacionais do periodo reservado.'
       ];
 
-      const termoLinhas = quebrarParagrafosPdf(termoParagrafos, 108);
-      const resTermo = montarBlocoLinhasPdf(termoLinhas, 42, 502, 7.6, 10.4, '/F1', 28);
+      const termoLinhas = quebrarParagrafosPdf(termoParagrafos, 98);
+      const resTermo = montarBlocoLinhasPdf(termoLinhas, 38, 484, 8.3, 11.1, '/F1', 20);
       s += `0.08 0.10 0.14 rg\n` + resTermo.ops;
 
       const recursosPag1 = '<< /Font << /F1 5 0 R /F2 6 0 R >> /XObject << /Im1 7 0 R >> >>';
@@ -909,6 +943,8 @@
       dispararDownloadBlob(blobUnico, `${ultimoRegistro.id}_matricula_pix_termo.pdf`);
     }
 
+    atualizarDiasPorTurno();
+    atualizarValorPlano();
     atualizarDiasPorTurno();
     atualizarValorPlano();
     atualizarDiasPorTurno();
