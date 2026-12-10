@@ -266,7 +266,6 @@
       color:#fff;
     }
     .btn-blue{background:#2563eb}
-    .btn-green{background:#16a34a}
   </style>
 </head>
 <body>
@@ -276,7 +275,7 @@
       <div class="hero-welcome">Bem-vindo, Prof. C.Richless!</div>
       <div class="badge">Projeto Academia de Música</div>
       <h1>Ficha de Matrícula</h1>
-      <p>Preencha seus dados abaixo para confirmar sua vaga e gerar os PDFs.</p>
+      <p>Preencha seus dados abaixo para confirmar sua vaga e gerar o PDF.</p>
     </div>
 
     <div class="card">
@@ -369,12 +368,13 @@
     </div>
 
     <div class="card">
-      <div class="card-title">4. Regras e Termo de Compromisso</div>
+      <div class="card-title">4. Termo de Compromisso, Frequência e Normas Legais</div>
 
       <div class="rules-box">
-        <p><b>1. Vaga e Faltas (Arts. 394 e 607 do Código Civil):</b> A mensalidade remunera a reserva exclusiva de vaga e estrutura; faltas por vontade do aluno não geram abatimento ou reembolso.</p>
-        <p><b>2. Eventos e Certificação:</b> Eventos pedagógicos obrigatórios possuem taxas à parte e exigem no mínimo 70% de frequência para obtenção do certificado.</p>
-        <p><b>3. Desistência / Cancelamento (CDC Lei 8.078/90 e Código Civil):</b> Desistência no mês vigente não reembolsa a parcela já disponibilizada. Em caso de cancelamento antecipado antes do término do plano escolhido, aplica-se taxa rescisória de <b>10% sobre o valor dos meses restantes</b>.</p>
+        <p><b>1. DISPONIBILIZAÇÃO DO SERVIÇO E DA VAGA:</b> Nos termos dos Arts. 394 e 607 do Código Civil Brasileiro, a mensalidade remunerará a reserva exclusiva de vaga na agenda do estúdio, a estrutura colocada à disposição e a preparação pedagógica. Faltas, ausências ou não comparecimento por vontade do aluno não dão direito a abatimento, reembolso ou devolução de valores, visto que o serviço esteve integralmente disponibilizado.</p>
+        <p><b>2. EVENTOS PEDAGÓGICOS OBRIGATÓRIOS:</b> O curso conta com atividades práticas essenciais, tais como Aulões Gerais, Confraternização de Fim de Ano e Cerimônia de Entrega de Certificados. As taxas/custos de participação destes eventos são cobradas por fora da mensalidade regular.</p>
+        <p><b>3. CRITÉRIO PARA CERTIFICAÇÃO:</b> Para obter o Certificado de Conclusão de Nível, é obrigatório que o aluno alcance no mínimo 70% (setenta por cento) de frequência confirmada nesses eventos obrigatórios, além de apresentar evolução prática/teórica satisfatória nas matérias ministradas.</p>
+        <p><b>4. RESCISÃO, DESISTÊNCIA E LEI DO CONSUMIDOR:</b> Em conformidade com o Art. 49 do Código de Defesa do Consumidor (Lei 8.078/90), desistências durante o mês em vigência não darão direito ao reembolso das parcelas do mês já disponibilizado. Em caso de cancelamento antecipado do contrato de 0 meses, o contratante efetuará o pagamento de taxa rescisória equivalente a 10% (dez por cento) do valor referente aos meses restantes vindouros (conforme Jurisprudência e Código Civil), para cobertura de custos operacionais do período reservado.</p>
       </div>
 
       <label class="check-row">
@@ -384,7 +384,7 @@
     </div>
 
     <button type="button" class="btn-submit" id="btnConfirmar" onclick="enviarMatricula()">
-      Confirmar Matrícula e Gerar PDFs
+      Confirmar Matrícula e Gerar PDF
     </button>
 
     <img id="imgQrCodePix" src="QRCODE PIX C.RICHLESS.png" alt="QR Code Pix C.Richless" style="display:none">
@@ -394,6 +394,8 @@
 
   <script>
     const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwhGZ9hVGm-MTawZwuHPa_nDh4aKhvZBsl8q4HvGmnyt8uXXPt85ASStXso_UzwuR-o/exec";
+    const ACADEMIA_TITULO = "C.Richless Academia de Musica";
+    const ACADEMIA_SUBTITULO = "Cpf 15772540742. Senador Camara - Rj/Rj Cep 21843811.";
     const PIX_FAVORECIDO = "Carlos Richless Mariano dos Santos";
     const PIX_CHAVE_CPF = "15772540742";
     const PIX_QR_ARQUIVO = "QRCODE PIX C.RICHLESS.png";
@@ -513,11 +515,10 @@
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^\x20-\x7E]/g, ' ')
         .replace(/\\/g, '\\\\')
-        .replace(/\(/g, '\\(')
-        .replace(/\)/g, '\\)');
+        .replace(/\(/g, '\\(') .replace(/\)/g, '\\)');
     }
 
-    function quebrarLinhasPdf(linhas, maxChars = 86) {
+    function quebrarLinhasPdf(linhas, maxChars = 90) {
       const saida = [];
       for (const linha of linhas) {
         const limpo = limparTextoPdf(linha);
@@ -537,63 +538,6 @@
         if (atual) saida.push(atual);
       }
       return saida;
-    }
-
-    function gerarBlobPdf(titulo, linhas, imagemQrBytes = null) {
-      const linhasFormatadas = quebrarLinhasPdf([titulo, '============================================================', '', ...linhas]);
-      let streamOps = 'BT\n/F1 11 Tf\n45 790 Td\n15 TL\n';
-      for (const l of linhasFormatadas) {
-        streamOps += `(${l}) Tj T*\n`;
-      }
-      streamOps += 'ET\n';
-
-      const temImagem = Boolean(imagemQrBytes && imagemQrBytes.width && imagemQrBytes.height && imagemQrBytes.rgbBytes);
-      if (temImagem) {
-        streamOps += `q 150 0 0 150 45 260 cm /Im1 Do Q\n`;
-      }
-
-      const obj1 = '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
-      const recursos = temImagem
-        ? '<< /Font << /F1 5 0 R >> /XObject << /Im1 6 0 R >> >>'
-        : '<< /Font << /F1 5 0 R >> >>';
-      const obj2 = '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
-      const obj3 = `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Contents 4 0 R /Resources ${recursos} >>\nendobj\n`;
-      const obj4 = `4 0 obj\n<< /Length ${streamOps.length} >>\nstream\n${streamOps}endstream\nendobj\n`;
-      const obj5 = '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n';
-
-      const objetos = [obj1, obj2, obj3, obj4, obj5];
-      if (temImagem) {
-        const { width, height, rgbBytes } = imagemQrBytes;
-        const headerImg = `6 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ${rgbBytes.length} >>\nstream\n`;
-        const footerImg = '\nendstream\nendobj\n';
-        objetos.push({ prefix: headerImg, bytes: rgbBytes, suffix: footerImg });
-      }
-
-      const header = '%PDF-1.4\n';
-      const partes = [header];
-      const offsets = [0];
-      let cursor = header.length;
-
-      for (const item of objetos) {
-        offsets.push(cursor);
-        if (typeof item === 'string') {
-          partes.push(item);
-          cursor += item.length;
-        } else {
-          partes.push(item.prefix, item.bytes, item.suffix);
-          cursor += item.prefix.length + item.bytes.length + item.suffix.length;
-        }
-      }
-
-      const xrefPos = cursor;
-      let xref = `xref\n0 ${objetos.length + 1}\n0000000000 65535 f \n`;
-      for (let i = 1; i <= objetos.length; i++) {
-        xref += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-      }
-
-      const trailer = `trailer\n<< /Size ${objetos.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
-      partes.push(xref, trailer);
-      return new Blob(partes, { type: 'application/pdf' });
     }
 
     function extrairRgbDeImagemElement(imgEl) {
@@ -628,173 +572,41 @@
       });
     }
 
-    function dispararDownloadBlob(blob, nomeArquivo) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = nomeArquivo;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    function montarConteudoPaginaPdf(tituloSecao, linhas, yInicial, tamanhoFonte, espacoLinha, imagemQrBytes, qrPosY) {
+      const linhasFormatadas = quebrarLinhasPdf([tituloSecao, ...linhas], 92);
+      let ops = `BT\n/F1 ${tamanhoFonte} Tf\n42 ${yInicial} Td\n${espacoLinha} TL\n`;
+      for (const l of linhasFormatadas) {
+        ops += `(${l}) Tj T*\n`;
+      }
+      ops += 'ET\n';
+
+      if (imagemQrBytes && imagemQrBytes.width && imagemQrBytes.height && imagemQrBytes.rgbBytes) {
+        ops += `q 128 0 0 128 42 ${qrPosY} cm /Im1 Do Q\n`;
+      }
+      return ops;
     }
 
-    function linhasFichaPdf(reg) {
-      return [
-        'Protocolo: ' + reg.id,
-        'Data de envio: ' + reg.dataEnvio,
-        '',
+    function gerarBlobPdfUnico(reg, imagemQrBytes) {
+      const temImagem = Boolean(imagemQrBytes && imagemQrBytes.width && imagemQrBytes.height && imagemQrBytes.rgbBytes);
+
+      const pag1Linhas = [
+        'Protocolo: ' + reg.id + ' | Data: ' + reg.dataEnvio,
+        '------------------------------------------------------------------------------',
+        'DADOS DO CADASTRO',
         'Curso: ' + reg.curso,
-        'Aluno: ' + reg.alunoNome,
-        'Data de nascimento: ' + reg.alunoNascimento,
+        'Aluno: ' + reg.alunoNome + ' | Nascimento: ' + reg.alunoNascimento,
         'Responsavel: ' + (reg.responsavelNome || 'Nao informado'),
-        'CPF: ' + (reg.cpfResponsavelAluno || 'Nao informado'),
-        'Telefone / WhatsApp: ' + reg.responsavelTelefone,
+        'CPF: ' + (reg.cpfResponsavelAluno || 'Nao informado') + ' | WhatsApp: ' + reg.responsavelTelefone,
         'Turno / Horario: ' + reg.turnoHorario,
         'Dias: ' + reg.dias.join(', '),
-        'Plano: ' + reg.duracaoPlano,
-        'Mensalidade: R$ ' + reg.valorMensalidade,
-        'Termos aceitos: Sim',
-        '',
-        'REGRAS E TERMO DE COMPROMISSO:',
-        '1. Vaga e Faltas (Arts. 394 e 607 CC): Mensalidade remunera reserva',
-        '   de vaga e estrutura; faltas por vontade do aluno nao geram reembolso.',
-        '2. Eventos e Certificacao: Eventos obrigatorios tem taxas a parte',
-        '   e exigem no minimo 70% de frequencia para certificado.',
-        '3. Cancelamento (CDC Lei 8.078/90 e CC): Cancelamento antecipado',
-        '   aplica taxa rescisoria de 10% sobre o valor dos meses restantes.'
+        'Plano: ' + reg.duracaoPlano + ' | Mensalidade: R$ ' + reg.valorMensalidade,
+        '------------------------------------------------------------------------------',
+        'DADOS PARA PAGAMENTO VIA PIX',
+        'Favorecido: ' + PIX_FAVORECIDO + ' | Valor: R$ ' + reg.valorMensalidade,
+        'Chave Pix (CPF): ' + PIX_CHAVE_CPF,
+        temImagem ? 'QR Code Pix (escaneie abaixo):' : 'QR Code Pix arquivo: ' + PIX_QR_ARQUIVO
       ];
-    }
 
-    function linhasPixPdf(reg, incluiuQr) {
-      return [
-        'Protocolo: ' + reg.id,
-        'Aluno: ' + reg.alunoNome,
-        'Favorecido: ' + PIX_FAVORECIDO,
-        'Valor da mensalidade: R$ ' + reg.valorMensalidade,
-        '',
-        'OPCAO 1 - CHAVE PIX (CPF):',
-        PIX_CHAVE_CPF,
-        '',
-        'OPCAO 2 - CHAVE PIX (QR CODE):',
-        incluiuQr
-          ? 'QR Code anexado abaixo neste PDF (arquivo: ' + PIX_QR_ARQUIVO + ').'
-          : 'Utilize o arquivo "' + PIX_QR_ARQUIVO + '" para escanear o QR Code.'
-      ];
-    }
-
-    async function enviarMatricula() {
-      const alunoNome = document.getElementById('alunoNome').value.trim();
-      const alunoNascimento = document.getElementById('alunoNascimento').value;
-      const responsavelNome = document.getElementById('responsavelNome').value.trim();
-      const responsavelTelefone = document.getElementById('responsavelTelefone').value.trim();
-      const dias = getDiasSelecionados();
-
-      if (!alunoNome) { alert('Informe o nome completo do aluno.'); return; }
-      if (!alunoNascimento) { alert('Informe a data de nascimento do aluno.'); return; }
-
-      verificarMenorIdade();
-      if (alunoMenorDeIdade && !responsavelNome) {
-        alert('Como o aluno é menor de 18 anos, o nome do responsável é obrigatório.');
-        document.getElementById('responsavelNome').focus();
-        return;
-      }
-
-      if (!responsavelTelefone) { alert('Informe um telefone / WhatsApp para contato.'); return; }
-      if (dias.length === 0) { alert('Selecione pelo menos um dia disponível para o horário escolhido.'); return; }
-      if (!document.getElementById('aceitoRegras').checked) {
-        alert('Marque a caixa "Li e concordo com os termos, valores e a regra de rescisão" para confirmar a matrícula.');
-        return;
-      }
-
-      const protocolo = 'MAT-' + Date.now();
-      const payload = {
-        id: protocolo,
-        nome: alunoNome,
-        alunoNome,
-        curso: cursoSelecionado,
-        alunoNascimento,
-        responsavelNome,
-        cpfResponsavelAluno: document.getElementById('cpfResponsavelAluno').value.trim(),
-        responsavelTelefone,
-        turnoHorario: document.getElementById('turnoHorario').value,
-        dias,
-        duracaoPlano: document.getElementById('duracaoPlano').value,
-        valorMensalidade: valorAtual,
-        aceitoRegras: true,
-        pixChaveCpf: PIX_CHAVE_CPF,
-        pixQrCodeImagem: PIX_QR_ARQUIVO,
-        dataEnvio: new Date().toISOString()
-      };
-
-      const btn = document.getElementById('btnConfirmar');
-      btn.disabled = true;
-      btn.textContent = 'Confirmando e gerando PDFs...';
-
-      try {
-        await fetch(URL_SCRIPT, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-
-        ultimoRegistro = payload;
-        btn.disabled = false;
-        btn.textContent = 'Confirmar Matrícula e Gerar PDFs';
-
-        const blobFicha = gerarBlobPdf(
-          'PROJETO ACADEMIA DE MUSICA - FICHA DE MATRICULA',
-          linhasFichaPdf(payload)
-        );
-        dispararDownloadBlob(blobFicha, `${payload.id}_ficha_matricula.pdf`);
-
-        const qrData = await extrairRgbDeImagemElement(document.getElementById('imgQrCodePix'));
-        const blobPix = gerarBlobPdf(
-          'PROJETO ACADEMIA DE MUSICA - DADOS PIX',
-          linhasPixPdf(payload, Boolean(qrData)),
-          qrData
-        );
-        dispararDownloadBlob(blobPix, `${payload.id}_pix.pdf`);
-
-        const box = document.getElementById('resultado');
-        box.style.display = 'block';
-        box.innerHTML = `
-          <div style="font-weight:800;color:#4ade80;font-size:15px;margin-bottom:6px">Matrícula Confirmada — Protocolo ${payload.id}</div>
-          <div style="font-size:13px;color:#cbd5e1">Os PDFs da matrícula e do Pix (chave CPF e QR Code) foram gerados. Se precisar baixar novamente, use os botões abaixo:</div>
-          <div class="result-actions">
-            <button type="button" class="btn-action btn-blue" onclick="baixarPdfFicha()">Baixar Ficha de Matrícula (PDF)</button>
-            <button type="button" class="btn-action btn-green" onclick="baixarPdfPix()">Baixar Dados do Pix — CPF e QR Code (PDF)</button>
-          </div>
-        `;
-        box.scrollIntoView({ behavior: 'smooth' });
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = 'Confirmar Matrícula e Gerar PDFs';
-        alert('Erro ao confirmar matrícula: ' + err.message);
-      }
-    }
-
-    function baixarPdfFicha() {
-      if (!ultimoRegistro) return;
-      const blob = gerarBlobPdf(
-        'PROJETO ACADEMIA DE MUSICA - FICHA DE MATRICULA',
-        linhasFichaPdf(ultimoRegistro)
-      );
-      dispararDownloadBlob(blob, `${ultimoRegistro.id}_ficha_matricula.pdf`);
-    }
-
-    async function baixarPdfPix() {
-      if (!ultimoRegistro) return;
-      const qrData = await extrairRgbDeImagemElement(document.getElementById('imgQrCodePix'));
-      const blob = gerarBlobPdf(
-        'PROJETO ACADEMIA DE MUSICA - DADOS PIX',
-        linhasPixPdf(ultimoRegistro, Boolean(qrData)),
-        qrData
-      );
-      dispararDownloadBlob(blob, `${ultimoRegistro.id}_pix.pdf`);
-    }
-
-    atualizarDiasPorTurno();
-    atualizarValorPlano();
-  </script>
-</body>
-</html>
+      let stream1 = 'BT\n/F2 22 Tf\n42 795 Td\n(' + limparTextoPdf(ACADEMIA_TITULO) + ') Tj\nET\n';
+      stream1 += 'BT\n/F1 9 Tf\n42 780 Td\n(' + limparTextoPdf(ACADEMIA_SUBTITULO) + ') Tj\nET\n';
+      stream
