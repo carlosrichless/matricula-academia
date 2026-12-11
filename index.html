@@ -871,6 +871,24 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
+    const WHATSAPP_DESTINO = "5521988122130";
+
+    function montarUrlWhatsAppMatricula(reg) {
+      const texto = [
+        "Olá, me cadastrei para o curso Academia de Música.",
+        "",
+        `Nome completo: ${reg.alunoNome}`,
+        `Protocolo da matrícula: ${reg.id}`
+      ].join("\n");
+      return `https://wa.me/${WHATSAPP_DESTINO}?text=${encodeURIComponent(texto)}`;
+    }
+
+    function abrirWhatsAppMatricula() {
+      if (!ultimoRegistro) return;
+      const url = montarUrlWhatsAppMatricula(ultimoRegistro);
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
     async function enviarMatricula() {
       const alunoNome = document.getElementById('alunoNome').value.trim();
       const alunoNascimento = document.getElementById('alunoNascimento').value;
@@ -939,10 +957,12 @@
 
         const box = document.getElementById('resultado');
         box.style.display = 'block';
+        const waUrl = montarUrlWhatsAppMatricula(payload);
         box.innerHTML = `
           <div style="font-weight:800;color:#4ade80;font-size:15px;margin-bottom:6px">Matrícula Confirmada — Protocolo ${payload.id}</div>
-          <div style="font-size:13px;color:#cbd5e1">Seu PDF único de 1 página foi gerado. Se precisar baixar novamente, clique abaixo:</div>
+          <div style="font-size:13px;color:#cbd5e1">Seu PDF único de 1 página foi gerado. Envie sua confirmação pelo WhatsApp ou baixe o PDF novamente:</div>
           <div class="result-actions">
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-action btn-green" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Enviar Confirmação no WhatsApp</a>
             <button type="button" class="btn-action btn-blue" onclick="baixarPdfUnicoNovamente()">Baixar PDF da Matrícula</button>
           </div>
         `;
